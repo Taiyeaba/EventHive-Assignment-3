@@ -2,11 +2,10 @@
 -- Database: PostgreSQL
 -- Tables used: users, events, bookings
 
--- Query 1
--- Booking history: every booking with the attendee's name and event title.
--- Uses INNER JOIN across all three tables and includes cancelled bookings.
--- Ordered by booking ID from lowest to highest.
-
+-- Query 1: Booking History
+-- Shows all bookings with the user name and event details.
+-- Cancelled bookings are also included.
+-- Results are sorted by booking ID in ascending order.
 SELECT
     b.id AS booking_id,
     u.name AS attendee_name,
@@ -20,10 +19,10 @@ INNER JOIN users AS u ON u.id = b.attendee_id
 INNER JOIN events AS e ON e.id = b.event_id
 ORDER BY b.id ASC;
 
--- Query 2
--- Events with no booking history.
--- NOT EXISTS excludes any event that has at least one row in bookings,
--- even if that booking was later cancelled.
+-- Query 2: Events with No Bookings
+-- Shows events that have no bookings.
+-- Cancelled bookings are also counted as booking history.
+-- Results are sorted by event ID.
 SELECT
     e.id AS event_id,
     e.title AS title,
@@ -36,10 +35,10 @@ WHERE NOT EXISTS (
 )
 ORDER BY e.id ASC;
 
--- Query 3
--- Available tech events starting on or after 1 February 2027 at 09:00 in Dhaka.
--- Filters category, available seats, and fixed start date with WHERE and AND.
--- Sorted by start time, then event ID, both ascending.
+-- Query 3: Available Tech Events
+-- Shows tech events that still have available seats.
+-- Only events starting from 1 February 2027 at 9 AM are included.
+-- Results are sorted by event date and ID.
 SELECT
     e.id AS event_id,
     e.title AS title,
@@ -51,11 +50,12 @@ WHERE e.category = 'tech'
   AND e.date >= '2027-02-01 09:00:00+06'
 ORDER BY e.date ASC, e.id ASC;
 
--- Query 4
--- Ticket sales and revenue for events with more than two confirmed bookings.
--- WHERE keeps only confirmed bookings before grouping.
--- GROUP BY e.id and e.title keeps events with the same title separate.
--- HAVING filters out events with two or fewer confirmed bookings.
+-- Query 4: Ticket Sales and Revenue
+-- Shows ticket sales and total revenue for each event.
+-- Only confirmed bookings are counted.
+-- Events with more than two confirmed bookings are included.
+-- Events with the same title are shown separately.
+-- Results are sorted by revenue from highest to lowest.
 SELECT
     e.id AS event_id,
     e.title AS title,
